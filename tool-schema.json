@@ -25,7 +25,7 @@
           "properties": {
             "skill_id": {
               "type": "string",
-              "enum": ["corn-planting-expert", "li-shaokun-maize"],
+              "enum": ["wang-keru-maize", "li-shaokun-maize"],
               "description": "技能目录名，与 skills.json 中技能的 id 字段一致。"
             }
           },
@@ -44,7 +44,7 @@
           "properties": {
             "skill_id": {
               "type": "string",
-              "enum": ["corn-planting-expert", "li-shaokun-maize"],
+              "enum": ["wang-keru-maize", "li-shaokun-maize"],
               "description": "技能目录名。"
             },
             "resource_path": {

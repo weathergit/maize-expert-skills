@@ -1,5 +1,5 @@
 ---
-name: corn-planting-expert
+name: wang-keru-maize
 description: 基于王克如玉米密植精准调控田间与讲座资料，按地区、品种、目标产量、生育期和田间条件诊断问题并制定水肥、密度、化控、植保与抗逆方案。用于玉米种植规划、田间诊断和复盘；不替代农药标签、品种审定公告、土壤检测或当地农技部门意见。
 agent_created: true
 metadata:

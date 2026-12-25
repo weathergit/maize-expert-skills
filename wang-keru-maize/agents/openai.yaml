@@ -1,4 +1,4 @@
 interface:
-  display_name: "玉米种植专家"
+  display_name: "王克如玉米种植专家"
   short_description: "基于田间视频字幕资料提供玉米密植高产全程诊断与决策支持"
   default_prompt: "请根据地区、品种、土壤、密度和生育期，诊断玉米问题并给出分阶段管理方案。"
