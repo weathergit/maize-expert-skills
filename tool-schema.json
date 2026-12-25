@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0.0",
+  "format": "openai-chat-completions-function-calling",
+  "description": "将本仓库技能暴露给大模型的标准工具定义。宿主读取 skills.json 做技能选择，按需把 SKILL.md 与 references/assets 内容作为工具返回值注入模型上下文。",
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "list_expert_skills",
+        "description": "列出当前可用的玉米种植专家技能（王克如、李少昆团队）及其适用范围、触发关键词与入口文件。在需要判断该由哪位专家回答，或用户未指明专家时调用。",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "load_expert_skill",
+        "description": "按技能 ID 加载对应专家的 SKILL.md 全文作为系统级工作指令，返回工作原则、路由规则、输出格式与安全边界。每次回答玉米种植相关问题前先加载匹配技能；也可同时加载多个技能并区分观点来源。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "skill_id": {
+              "type": "string",
+              "enum": ["corn-planting-expert", "li-shaokun-maize"],
+              "description": "技能目录名，与 skills.json 中技能的 id 字段一致。"
+            }
+          },
+          "required": ["skill_id"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "load_expert_resource",
+        "description": "按技能 ID 与相对路径加载该技能的参考资料或输出素材（references/*.md、assets/*.png、assets/*.pdf）。仅当 SKILL.md 的路由规则指到该资源，或模型判断需要细节参数、证据链、看图干活图时调用；不要一次加载全部资源。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "skill_id": {
+              "type": "string",
+              "enum": ["corn-planting-expert", "li-shaokun-maize"],
+              "description": "技能目录名。"
+            },
+            "resource_path": {
+              "type": "string",
+              "description": "相对技能目录的文件路径，例如 references/decision-framework.md 或 references/field.md。必须与 skills.json 中 resources[].path 去掉技能 ID 前缀后的路径一致。"
+            }
+          },
+          "required": ["skill_id", "resource_path"],
+          "additionalProperties": false
+        }
+      }
+    }
+  ],
+  "invocation_protocol": {
+    "step_1": "读取 skills.json，根据 description 与 trigger_keywords 选择 skill_id；不确定时调用 list_expert_skills 并让用户选择。",
+    "step_2": "调用 load_expert_skill 获取 SKILL.md 内容，按其工作原则与路由规则执行；若宿主原生支持 Agent Skills 规范，可直接按渐进式披露加载 SKILL.md，无需工具封装。",
+    "step_3": "按 SKILL.md 中的路由调用 load_expert_resource 读取所需 references，或把 assets 中的图/打印页附给最终回答。",
+    "step_4": "严格遵守所选技能的 output_contract 与 safety_boundaries；信息不足时先给低风险框架与最少补充信息清单，不编造农药、化控剂或密度处方。",
+    "path_resolution": "所有路径均相对本仓库根目录；先核对路径存在于 skills.json 中对应技能的 entrypoints 或 resources 列表，防止越界读取。",
+    "example_user_queries": [
+      "通辽春玉米，迪卡159，目标产量1100公斤/亩，密度和分次追肥怎么定？",
+      "玉米刚吐丝，昨天刚下雨，还要不要浇？",
+      "行距60厘米，每亩保苗5000株，株距应该多少？",
+      "大喇叭口打药后心叶扭曲、出现香蕉穗，怎么判断和补救？"
+    ]
+  }
+}

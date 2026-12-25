@@ -1,0 +1,4 @@
+interface:
+  display_name: "李少昆团队玉米种植经验"
+  short_description: "看苗定农事，按地块条件安排密植、齐苗、防倒和分次水肥"
+  default_prompt: "请用 $li-shaokun-maize 根据我的玉米长相和地块条件，告诉我现在先做什么，下一步看什么。"

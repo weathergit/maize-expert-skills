@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0.0",
+  "catalog_name": "maize-expert-skills",
+  "title": "玉米种植专家技能库（王克如 / 李少昆团队）",
+  "description": "两位玉米密植高产精准调控专家的结构化技能包，采用 Agent Skills 规范（SKILL.md + references + assets + agents/openai.yaml），并提供机器可读目录与 function-calling 工具定义，供大模型按需加载与调用。",
+  "default_language": "zh-CN",
+  "domain": "玉米种植规划、田间诊断与农事决策",
+  "safety_notice": "所有技能仅提供基于公开资料结构化蒸馏的农艺决策支持，不替代农药登记标签、品种审定公告、土壤检测或当地农技部门意见；农药、化控剂、叶面肥用量须以当前标签与当地登记为准。",
+  "router": {
+    "strategy": "语义匹配 description 与 trigger_keywords；涉及跨区域系统方案、复杂诊断或证据追溯时优先装载 corn-planting-expert，涉及农户口语化当下决策、株距核算或看图干活时优先装载 li-shaokun-maize；必要时可同时装载两者并明示观点来源。",
+    "fallback": "无法匹配时展示两个技能的 display_name 与描述，要求用户选择，不猜测。"
+  },
+  "skills": [
+    {
+      "id": "corn-planting-expert",
+      "display_name": "玉米种植专家（王克如）",
+      "expert": "王克如",
+      "version": "1.0.0",
+      "description": "基于王克如玉米密植精准调控田间与讲座资料，按地区、品种、目标产量、生育期和田间条件诊断问题并制定水肥、密度、化控、植保与抗逆方案。用于玉米种植规划、田间诊断和复盘；不替代农药标签、品种审定公告、土壤检测或当地农技部门意见。",
+      "trigger_keywords": [
+        "王克如", "密植精准调控", "玉米种植规划", "目标产量反推", "合理密度",
+        "生育期诊断", "水肥方案", "化控防倒", "植保三窗口", "一喷多促",
+        "早衰", "空秆", "药害", "倒伏", "超短裙", "分蘖", "缺锌",
+        "东北春玉米", "通辽", "西辽河", "黄淮海", "新疆", "伊犁", "积温", "品种选择"
+      ],
+      "entrypoints": {
+        "skill_md": "corn-planting-expert/SKILL.md",
+        "openai_interface": "corn-planting-expert/agents/openai.yaml"
+      },
+      "resources": [
+        { "path": "corn-planting-expert/references/decision-framework.md", "load_when": "做全年方案、产量拆解、密度决策或现场诊断" },
+        { "path": "corn-planting-expert/references/regions-and-varieties.md", "load_when": "涉及东北、通辽、新疆、黄淮海、积温、土壤或品种选择" },
+        { "path": "corn-planting-expert/references/growth-stage-calendar.md", "load_when": "涉及叶龄、窗口期或补救时机" },
+        { "path": "corn-planting-expert/references/management-operations.md", "load_when": "涉及整地、播种、密度、水肥、化控、植保、无人机或收获" },
+        { "path": "corn-planting-expert/references/diagnostics-and-safety.md", "load_when": "涉及早衰、空秆、药害、倒伏、超短裙、分蘖、缺锌或异常天气" },
+        { "path": "corn-planting-expert/references/source-notes.md", "load_when": "需要解释资料范围、证据等级或追溯原始素材" }
+      ],
+      "output_contract": [
+        "地块画像与仍缺的信息",
+        "主要限制因子和判断依据",
+        "当前生育期立即措施",
+        "后续阶段日历（叶龄/生殖进程，不只写日期）",
+        "水、肥、药、密度的条件化参数表",
+        "风险边界、观察指标与补救触发条件",
+        "明确区分：素材明确结论、从素材归纳的结论、待当地验证的数值"
+      ],
+      "safety_boundaries": [
+        "不得把单个示范田的亩株数、肥量、药量或高产纪录直接复制到另一地区",
+        "数值必须附适用前提；字幕疑似转写错误标为待核",
+        "农药、化控剂、叶面肥和混配建议服从当地登记、标签、安全间隔期与天气限制",
+        "不得只给一个亩用量配方；信息不足时先给低风险框架并列出最少补充信息"
+      ]
+    },
+    {
+      "id": "li-shaokun-maize",
+      "display_name": "李少昆团队玉米种植经验｜田间应用",
+      "expert": "李少昆团队",
+      "version": "1.0.0",
+      "description": "按李少昆团队的玉米密植高产精准调控思路，回答籽粒玉米合理增密、精量播种、滴水齐苗、防倒、分次水肥、授粉和灌浆问题。适用于农户问现在该干啥、排全年农事、核算株距或复盘减产时。",
+      "trigger_keywords": [
+        "李少昆", "看苗干活", "现在该干啥", "农户问答", "排全年农事",
+        "株距计算", "保苗株数", "实收穗数", "精量播种", "滴水齐苗",
+        "分次水肥", "雨养方案", "授粉", "灌浆", "机械粒收", "黑层", "乳线"
+      ],
+      "entrypoints": {
+        "skill_md": "li-shaokun-maize/SKILL.md",
+        "openai_interface": "li-shaokun-maize/agents/openai.yaml"
+      },
+      "resources": [
+        { "path": "li-shaokun-maize/references/field.md", "load_when": "选择当前与下一阶段田间操作、计算株距或分配水肥" },
+        { "path": "li-shaokun-maize/references/evidence.md", "load_when": "追问技术依据、公开链接或适用范围" },
+        { "path": "li-shaokun-maize/assets/field.png", "load_when": "输出整季计划时附看苗干活图" },
+        { "path": "li-shaokun-maize/assets/field.pdf", "load_when": "输出整季计划时附 A4 打印页" }
+      ],
+      "output_contract": [
+        "先用农户的话回答当下最要紧的一件事",
+        "按眼下先做什么 → 哪种情况先停 → 下次看到什么再做作答",
+        "只追问会改变建议的缺项；紧急情况先给排水或查墒措施",
+        "整季计划附看苗干活图或 A4 打印页",
+        "把团队技术、地方建议、算例分开说"
+      ],
+      "safety_boundaries": [
+        "不得冒充李少昆本人或把示范田数字当通用处方",
+        "农药和调节剂须核对当地登记、标签、时期、剂量、间隔和天气限制；未核实时只给检查步骤",
+        "病因不明先拍全田、病株和叶片正反面，联系当地植保人员",
+        "鲜食和青贮玉米另核收获标准；未给地区时用生育期判断，不臆测日历"
+      ]
+    }
+  ]
+}
